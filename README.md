@@ -1,18 +1,20 @@
-# badge-3d
-
-A framework-free web component that turns a square image into a 360° rotatable
-3D circular badge: a lathed metal rim, a recessed print, a domed lens, a D-ring,
-and a pin back.
-
-The element is built to drop into any page. One `src` attribute, a transparent
-canvas, and no backdrop or ground shadow to fight the layout.
+<h1 align="center">badge-3d</h1>
 
 <p align="center">
   <img src="docs/preview.png" alt="A 3D circular badge with a mint star and pink disc" width="300" height="300" />
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href=".github/docs/README-zh.md">简体中文</a>
+  <a href="https://www.npmjs.com/package/badge-3d"><img src="https://img.shields.io/npm/v/badge-3d?label=npm&amp;color=f26d9c" alt="npm version" /></a>
+  <a href="https://github.com/xinvxueyuan/badge-3d/actions/workflows/ci.yml"><img src="https://github.com/xinvxueyuan/badge-3d/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-16826e" alt="MIT license" /></a>
+</p>
+
+<p align="center">A framework-free 3D badge web component: a 360° orbit, a transparent canvas, and no runtime dependencies.</p>
+
+<p align="center">
+  <a href=".github/docs/README-zh.md">简体中文</a> ·
+  <a href="README.md">English</a>
 </p>
 
 ## Why badge-3d

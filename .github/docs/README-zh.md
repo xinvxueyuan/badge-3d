@@ -1,17 +1,20 @@
-# badge-3d
-
-原生 Web Component：把一张方形图片渲染成可 360° 旋转的 3D 圆形徽章——车削金属
-包边、内凹印刷面、球冠滴胶、D 形挂环，背面还有别针。
-
-元素可以直接放进任何页面：一个 `src` 属性、透明画布，没有背景、地面或投影需要
-和布局较劲。
+<h1 align="center">badge-3d</h1>
 
 <p align="center">
   <img src="../../docs/preview.png" alt="带薄荷绿星星和粉色圆盘的 3D 圆形徽章" width="300" height="300" />
 </p>
 
 <p align="center">
-  <a href="../../README.md">English</a> · <a href="README-zh.md">简体中文</a>
+  <a href="https://www.npmjs.com/package/badge-3d"><img src="https://img.shields.io/npm/v/badge-3d?label=npm&amp;color=f26d9c" alt="npm 版本" /></a>
+  <a href="https://github.com/xinvxueyuan/badge-3d/actions/workflows/ci.yml"><img src="https://github.com/xinvxueyuan/badge-3d/actions/workflows/ci.yml/badge.svg" alt="CI 状态" /></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-16826e" alt="MIT 许可证" /></a>
+</p>
+
+<p align="center">原生 3D 徽章 Web Component：360° 环绕、透明画布、零运行时依赖。</p>
+
+<p align="center">
+  <a href="../../README.md">English</a> ·
+  <a href="README-zh.md">简体中文</a>
 </p>
 
 ## 为什么用 badge-3d
