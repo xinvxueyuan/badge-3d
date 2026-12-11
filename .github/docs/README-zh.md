@@ -1,17 +1,17 @@
 # badge-3d
 
-| English              | 简体中文     |
-| -------------------- | ------------ |
-| [English](README.md) | **简体中文** |
+| English                    | 简体中文     |
+| -------------------------- | ------------ |
+| [English](../../README.md) | **简体中文** |
 
 [![CI](https://github.com/xinvxueyuan/badge-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/xinvxueyuan/badge-3d/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/badge-3d)](https://www.npmjs.com/package/badge-3d)
-[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![license](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 [![demo](https://img.shields.io/badge/demo-live-f26d9c)](https://xinvxueyuan.github.io/badge-3d/)
 
 原生 `<badge-3d>` 自定义元素：一张图渲染成可 360° 旋转的实体感圆形徽章。透明画布，只画铭牌本体，没有背景、地面和投影。
 
-![3D 圆形徽章](docs/preview.png)
+![3D 圆形徽章](../../docs/preview.png)
 
 ## 特点
 
@@ -118,5 +118,5 @@ npm run render -- --size 1600 --out docs/preview.png
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 badge-3d contributors。内联 three.js 的许可见
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+[MIT](../../LICENSE) © 2026 badge-3d contributors。内联 three.js 的许可见
+[THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。

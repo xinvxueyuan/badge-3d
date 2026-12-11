@@ -1,8 +1,8 @@
 # badge-3d
 
-| English     | 简体中文                    |
-| ----------- | --------------------------- |
-| **English** | [简体中文](README.zh-CN.md) |
+| English     | 简体中文                              |
+| ----------- | ------------------------------------- |
+| **English** | [简体中文](.github/docs/README-zh.md) |
 
 [![CI](https://github.com/xinvxueyuan/badge-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/xinvxueyuan/badge-3d/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/badge-3d)](https://www.npmjs.com/package/badge-3d)

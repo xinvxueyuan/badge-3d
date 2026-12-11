@@ -4,6 +4,9 @@ badge-3d publishes with **npm trusted publishing (OIDC)**. The release workflow
 holds no long-lived npm token; GitHub mints a short-lived identity token and npm
 exchanges it for publish rights. Every OIDC release gets provenance.
 
+> **Status:** `0.1.0` is published (the one-time bootstrap, without provenance).
+> The trusted publisher is configured, so `0.1.1` and later publish through OIDC.
+
 ## One-time bootstrap
 
 npm only lets you configure a trusted publisher for a package that already
