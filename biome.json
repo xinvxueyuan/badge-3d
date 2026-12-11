@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!dist", "!_site", "!docs", "!package-lock.json"]
+    "includes": ["**", "!dist", "!_site", "!docs", "!package-lock.json", "!**/*.md"]
   },
   "formatter": {
     "enabled": true,

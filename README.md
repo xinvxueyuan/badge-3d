@@ -1,21 +1,23 @@
 # badge-3d
 
-| English     | 简体中文                              |
-| ----------- | ------------------------------------- |
-| **English** | [简体中文](.github/docs/README-zh.md) |
+> [!NOTE]
+> `0.1.0` is the first published release. Later versions ship from GitHub
+> Actions through npm trusted publishing (OIDC), with provenance attached.
 
-[![CI](https://github.com/xinvxueyuan/badge-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/xinvxueyuan/badge-3d/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/badge-3d)](https://www.npmjs.com/package/badge-3d)
-[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![demo](https://img.shields.io/badge/demo-live-f26d9c)](https://xinvxueyuan.github.io/badge-3d/)
+A framework-free web component that turns a square image into a 360° rotatable
+3D circular badge: a lathed metal rim, a recessed print, a domed lens, a D-ring,
+and a pin back.
 
-A framework-free `<badge-3d>` custom element that renders a physical-looking
-circular pin badge you can spin through a full 360°. Transparent by design: only
-the badge is drawn, with no backdrop, floor, or shadow to fight your layout.
+The element is built to drop into any page. One `src` attribute, a transparent
+canvas, and no backdrop or ground shadow to fight the layout.
 
-![A 3D badge rotating with a metal rim and domed print](docs/preview.png)
+| English | 简体中文 |
+|---|---|
+| [README.md](README.md) | [.github/docs/README-zh.md](.github/docs/README-zh.md) |
 
-## Why
+<img src="docs/preview.png" alt="A 3D circular badge with a mint star and pink disc" width="300" height="300" />
+
+## Why badge-3d
 
 - **Actually 3D.** A lathed metal rim, a recessed printed face, a domed lens, a
   D-ring, and a real pin back on the reverse — not a CSS `rotateY` trick.
@@ -26,7 +28,7 @@ the badge is drawn, with no backdrop, floor, or shadow to fight your layout.
 - **Layout-safe.** The canvas is transparent and sized by its container; the
   camera refits on resize so the badge is never cropped.
 
-## Install
+## Quick start
 
 ```bash
 npm install badge-3d
@@ -35,14 +37,6 @@ npm install badge-3d
 ```js
 import "badge-3d";
 ```
-
-Or use the prebuilt ESM bundle directly:
-
-```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/badge-3d/dist/badge-3d.min.js"></script>
-```
-
-## Usage
 
 ```html
 <badge-3d
@@ -58,38 +52,37 @@ Or use the prebuilt ESM bundle directly:
 The element fills its own box (default `340 × 340`). It has no background; the
 page behind it shows through everywhere except the badge itself.
 
+The prebuilt ESM bundle can also be loaded directly from a CDN:
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/badge-3d/dist/badge-3d.min.js"></script>
+```
+
 ## Attributes
 
-| Attribute     | Default             | Description                                                                  |
-| ------------- | ------------------- | ---------------------------------------------------------------------------- |
-| `src`         | —                   | Artwork URL. Square images work best; the circle is cropped from the centre. |
-| `size`        | —                   | Shortcut for width/height in px. CSS `width`/`height` also work.             |
-| `yaw`         | `15`                | Initial azimuth in degrees around the Y axis.                                |
-| `pitch`       | `4`                 | Initial elevation in degrees; positive looks from above.                     |
-| `exposure`    | `1`                 | Tone-mapping exposure.                                                       |
-| `auto-rotate` | off                 | Present means the badge spins by itself.                                     |
-| `spin-speed`  | `12`                | Auto-rotation speed in degrees per second.                                   |
-| `interactive` | `true`              | Set to `false` for a display-only model.                                     |
-| `zoom`        | `true`              | Set to `false` to disable wheel/pinch zoom.                                  |
-| `dpr`         | `2`                 | Maximum device pixel ratio used for rendering.                               |
-| `crossorigin` | browser default     | Use `anonymous` for cross-origin images.                                     |
-| `label`       | `3D circular badge` | Accessible name for the element.                                             |
+| Attribute | Default | Description |
+| --- | --- | --- |
+| `src` | — | Artwork URL. Square images work best; the circle is cropped from the centre. |
+| `size` | — | Shortcut for width/height in px. CSS `width`/`height` also work. |
+| `yaw` | `15` | Initial azimuth in degrees around the Y axis. |
+| `pitch` | `4` | Initial elevation in degrees; positive looks from above. |
+| `exposure` | `1` | Tone-mapping exposure. |
+| `auto-rotate` | off | Present means the badge spins by itself. |
+| `spin-speed` | `12` | Auto-rotation speed in degrees per second. |
+| `interactive` | `true` | Set to `false` for a display-only model. |
+| `zoom` | `true` | Set to `false` to disable wheel/pinch zoom. |
+| `dpr` | `2` | Maximum device pixel ratio used for rendering. |
+| `crossorigin` | browser default | Use `anonymous` for cross-origin images. |
+| `label` | `3D circular badge` | Accessible name for the element. |
 
-## Interaction
-
-- Drag horizontally to turn the badge through 360°.
-- Drag vertically to look at the front, edge, or back.
-- Wheel or pinch to zoom; the range is derived from the container size.
-- Focus the canvas and use the arrow keys to nudge, `Home` to reset.
-
-## JavaScript API
+## API
 
 ```js
 const badge = document.querySelector("badge-3d");
 
 badge.setView(180, 0); // show the back
-badge.resetView(); // back to the attribute-defined view
-badge.view; // { yaw, pitch, distance }
+badge.resetView();     // back to the attribute-defined view
+badge.view;            // { yaw, pitch, distance }
 
 badge.addEventListener("badge-ready", (event) => {
   console.log("artwork ready", event.detail.element);
@@ -100,39 +93,60 @@ badge.addEventListener("badge-error", (event) => {
 });
 ```
 
-| Member                      | Description                              |
-| --------------------------- | ---------------------------------------- |
-| `setView(yawDeg, pitchDeg)` | Set the camera view in degrees.          |
-| `resetView()`               | Return to the initial view and distance. |
-| `ready`                     | `true` once the artwork has loaded.      |
-| `view`                      | Current `{ yaw, pitch, distance }`.      |
-| `badge-ready`               | Fired after the texture is ready.        |
-| `badge-error`               | Fired on image load or WebGL failure.    |
+| Member | Description |
+| --- | --- |
+| `setView(yawDeg, pitchDeg)` | Set the camera view in degrees. |
+| `resetView()` | Return to the initial view and distance. |
+| `ready` | `true` once the artwork has loaded. |
+| `view` | Current `{ yaw, pitch, distance }`. |
+| `badge-ready` | Fired after the texture is ready. |
+| `badge-error` | Fired on image load or WebGL failure. |
 
-## Browser support
+## Interaction
 
-WebGL 2 is required. Any current Chrome, Edge, Firefox, or Safari release works.
-If a context cannot be created, the element stays empty and emits `badge-error`.
-The module is safe to import during SSR; it only registers the element when
-`customElements` exists.
+| Input | Result |
+| --- | --- |
+| Drag horizontally | Orbit the badge through 360° |
+| Drag vertically | Look at the front, edge, or back |
+| Wheel / pinch | Zoom within the container-derived range |
+| Arrow keys / `Home` | Nudge the view / reset it |
 
-## Local development
+## Build prerequisites
 
-Requires Node 26 LTS (see `.nvmrc`).
+- Node.js 26 LTS (`.nvmrc` pins it for CI)
+- Chrome, Chromium, or Edge for the browser tests (`CHROME_PATH` overrides the
+  lookup)
+- WebGL 2 in the browser; the element stays empty and emits `badge-error` if a
+  context cannot be created
 
 ```bash
-npm install
+npm ci
 npm run demo     # build + serve http://127.0.0.1:5173/
-npm test         # build + headless Chrome tests (needs Chrome or CHROME_PATH)
 npm run check    # Biome, markdownlint, build, browser tests
-npm run render -- --size 1600 --out docs/preview.png
+npm run render -- --size 600 --out docs/preview.png
 ```
 
-The demo artwork in `demo/sample.svg` is original and MIT-licensed with the
-project. Replace `src` with your own image; please do not commit artwork you do
-not have the rights to redistribute.
+## Package contents
+
+| File | Purpose |
+| --- | --- |
+| `dist/badge-3d.js` | ESM bundle with three.js inlined |
+| `dist/badge-3d.min.js` | Minified ESM bundle |
+| `dist/badge-3d.d.ts` | Type declarations for the element |
+
+The source lives in `src/`: `badge-element.js` owns the custom element and
+controls, `badge.js` builds the geometry and materials, and `textures.js`
+generates the print, brushed metal, and studio environment. Browser tests run
+against the built bundle in `tests/`.
+
+## Privacy & assets
+
+The component fetches only the image in `src`; there is no telemetry, storage,
+or server-side request. The demo artwork in `demo/sample.svg` is original and
+MIT-licensed with this project. Do not commit artwork you cannot redistribute.
 
 ## License
 
-[MIT](LICENSE) © 2026 badge-3d contributors. The bundled three.js notice is in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT. See [`LICENSE`](LICENSE) and
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the bundled three.js
+notice.
