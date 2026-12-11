@@ -1,2 +1,2 @@
-npx biome check --write --staged
+npx biome check --write --staged --no-errors-on-unmatched
 npx markdownlint-cli2

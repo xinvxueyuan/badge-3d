@@ -1,9 +1,5 @@
 # badge-3d
 
-> [!NOTE]
-> `0.1.0` is the first published release. Later versions ship from GitHub
-> Actions through npm trusted publishing (OIDC), with provenance attached.
-
 A framework-free web component that turns a square image into a 360° rotatable
 3D circular badge: a lathed metal rim, a recessed print, a domed lens, a D-ring,
 and a pin back.
@@ -11,11 +7,13 @@ and a pin back.
 The element is built to drop into any page. One `src` attribute, a transparent
 canvas, and no backdrop or ground shadow to fight the layout.
 
-| English | 简体中文 |
-|---|---|
-| [README.md](README.md) | [.github/docs/README-zh.md](.github/docs/README-zh.md) |
+<p align="center">
+  <img src="docs/preview.png" alt="A 3D circular badge with a mint star and pink disc" width="300" height="300" />
+</p>
 
-<img src="docs/preview.png" alt="A 3D circular badge with a mint star and pink disc" width="300" height="300" />
+<p align="center">
+  <a href="README.md">English</a> · <a href=".github/docs/README-zh.md">简体中文</a>
+</p>
 
 ## Why badge-3d
 
