@@ -51,6 +51,8 @@ location. `dist/` is generated and must never be committed.
   `Assisted-by: <tool>` instead; use `Co-authored-by` only for humans who
   actually co-wrote the change.
 - User-facing changes need a changeset (`npm run changeset`).
+- Releases use npm trusted publishing (OIDC); never add an `NPM_TOKEN` secret
+  or token-based publish step. See `RELEASING.md`.
 
 ## Pull requests
 

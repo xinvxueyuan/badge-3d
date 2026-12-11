@@ -2,6 +2,10 @@ name: Release
 
 # Changesets opens a "Version Packages" PR on main. Merging that PR bumps the
 # version and publishes to npm from this workflow.
+#
+# Publishing uses npm trusted publishing (OIDC): no NPM_TOKEN is stored. The
+# package must already exist on npm and the trusted publisher must be configured
+# for this repository + workflow file. See RELEASING.md for the one-time setup.
 
 on:
   push:
@@ -23,8 +27,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NPM_CONFIG_PROVENANCE: "true"
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,12 +46,20 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Publishing not configured
-        if: env.NPM_TOKEN == ''
-        run: echo "::notice title=Release skipped::Add the NPM_TOKEN repository secret to enable npm releases."
+      - name: Check npm package
+        id: pkg
+        shell: bash
+        run: |
+          set -euo pipefail
+          if npm view badge-3d version >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=OIDC bootstrap required::badge-3d is not on npm yet. Publish 0.1.0 once, then run: npm trust github badge-3d --repo xinvxueyuan/badge-3d --file release.yml --allow-publish"
+          fi
 
       - name: Create release PR or publish
-        if: env.NPM_TOKEN != ''
+        if: steps.pkg.outputs.published == 'true'
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           version-script: npm run version-packages

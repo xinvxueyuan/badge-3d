@@ -104,4 +104,6 @@ Maintainers publish through Changesets:
 
 `0.1.0` is the initial release and is published once by hand
 (`npm publish --access public`). After that, Changesets owns the version line.
-The workflow expects an `NPM_TOKEN` repository secret with publish rights.
+Publishing uses npm trusted publishing (OIDC); no `NPM_TOKEN` secret is stored.
+The one-time bootstrap and the trusted-publisher command are documented in
+[RELEASING.md](RELEASING.md).

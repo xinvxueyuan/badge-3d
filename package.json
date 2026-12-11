@@ -62,6 +62,7 @@
     "serve": "node src/serve.mjs",
     "render": "node src/render.mjs",
     "test": "node src/build.mjs && node --test tests/*.test.mjs",
+    "prepublishOnly": "npm run build",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
