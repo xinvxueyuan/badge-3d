@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. The file is maintained
 by [Changesets](https://github.com/changesets/changesets).
 
+## 0.1.1
+
+### Patch Changes
+
+- 22e8758: Adopt the SDK-style README layout, show the preview at 300 px, and publish
+  `README.md` as the npm readme (the Chinese translation moves to
+  `.github/docs/README-zh.md`).
+
 ## 0.1.0
 
 ### Minor changes
