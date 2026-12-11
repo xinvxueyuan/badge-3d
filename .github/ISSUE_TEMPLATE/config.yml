@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Discussions
+    url: https://github.com/xinvxueyuan/badge-3d/discussions
+    about: Ask questions, share usage ideas, or show what you built.
+  - name: 📦 npm package
+    url: https://www.npmjs.com/package/badge-3d
+    about: Latest version, install instructions, and release history.
+  - name: 🔐 Security policy
+    url: https://github.com/xinvxueyuan/badge-3d/security/policy
+    about: Please report vulnerabilities privately, not as public issues.

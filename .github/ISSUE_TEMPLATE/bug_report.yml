@@ -1,0 +1,70 @@
+name: 🐛 Bug report
+description: Something renders wrong, throws, or behaves unexpectedly
+title: "🐛 "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. A minimal reproduction gets fixes much faster.
+        For security issues, use the private advisory link instead of this form.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What went wrong, including the exact error message or screenshot.
+      placeholder: "The badge renders upside down when I ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: An HTML snippet, a CodePen/StackBlitz link, or numbered steps.
+      render: html
+      placeholder: |
+        <badge-3d src="./avatar.png" size="360"></badge-3d>
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: badge-3d version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and OS
+      placeholder: "Chrome 139 / Windows 11, Safari 18 / macOS 15"
+    validations:
+      required: true
+
+  - type: textarea
+    id: console
+    attributes:
+      label: Console output
+      description: Paste WebGL or JavaScript errors, if any.
+      render: shell
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues before opening this one.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true

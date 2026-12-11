@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>badge shot</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: transparent;
+        overflow: hidden;
+      }
+      badge-3d {
+        width: 100vw;
+        height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      import '../dist/badge-3d.js';
+
+      const params = new URLSearchParams(location.search);
+      const element = document.createElement('badge-3d');
+      element.setAttribute('src', params.get('src') || '/demo/sample.svg');
+      element.setAttribute('interactive', 'false');
+      element.setAttribute('zoom', 'false');
+      element.setAttribute('dpr', '1');
+      element.setAttribute('yaw', params.get('yaw') ?? '15');
+      element.setAttribute('pitch', params.get('pitch') ?? '4');
+      element.setAttribute('exposure', params.get('exposure') ?? '1');
+      element.setAttribute('label', '3D badge');
+      document.body.append(element);
+
+      element.addEventListener('badge-ready', () => {
+        setTimeout(() => {
+          window.__ready = true;
+        }, 260);
+      }, { once: true });
+    </script>
+  </body>
+</html>

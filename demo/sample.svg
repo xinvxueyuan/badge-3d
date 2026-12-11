@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">Mint star and pink disc sample artwork</title>
+  <defs>
+    <radialGradient id="bg" cx="32%" cy="24%" r="88%">
+      <stop offset="0" stop-color="#fffaf4"/>
+      <stop offset="0.55" stop-color="#ffe7df"/>
+      <stop offset="1" stop-color="#f1c7c1"/>
+    </radialGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bdf1df"/>
+      <stop offset="1" stop-color="#55bda4"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb6cf"/>
+      <stop offset="1" stop-color="#ef4f89"/>
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="4.5" fill="#c76a84" opacity="0.38"/>
+    </pattern>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="858" cy="176" r="268" fill="#ffd7cc" opacity="0.6"/>
+  <circle cx="162" cy="150" r="152" fill="url(#dots)" opacity="0.55"/>
+
+  <circle cx="512" cy="512" r="424" fill="none" stroke="#fff8f1" stroke-opacity="0.45" stroke-width="10"/>
+
+  <circle cx="556" cy="524" r="286" fill="url(#pink)"/>
+  <circle cx="556" cy="524" r="286" fill="none" stroke="#7c2745" stroke-opacity="0.16" stroke-width="12"/>
+
+  <path
+    d="M430 240 L490.5 386.7 L648.7 398.9 L527.9 501.8 L565.2 656.1 L430 573 L294.8 656.1 L332.1 501.8 L211.3 398.9 L369.5 386.7 Z"
+    fill="url(#mint)" stroke="#17453d" stroke-width="16" stroke-linejoin="round"/>
+
+  <circle cx="642" cy="372" r="56" fill="#fff8f1" opacity="0.5"/>
+  <circle cx="742" cy="642" r="18" fill="#fff8f1" opacity="0.75"/>
+
+  <path d="M764 232 l15 41 41 15 -41 15 -15 41 -15 -41 -41 -15 41 -15 Z" fill="#fff8f1"/>
+  <path d="M228 700 l11 30 30 11 -30 11 -11 30 -11 -30 -30 -11 30 -11 Z" fill="#fff8f1" opacity="0.9"/>
+
+  <g fill="none" stroke="#fff8f1" stroke-width="10" stroke-linecap="round" opacity="0.75">
+    <path d="M206 566 a150 150 0 0 0 88 96"/>
+    <path d="M786 330 a168 168 0 0 1 34 84"/>
+  </g>
+
+  <g fill="#fff8f1" opacity="0.8">
+    <circle cx="252" cy="330" r="9"/>
+    <circle cx="292" cy="296" r="6"/>
+    <circle cx="816" cy="742" r="9"/>
+    <circle cx="786" cy="778" r="6"/>
+  </g>
+</svg>

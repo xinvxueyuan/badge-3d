@@ -1,0 +1,87 @@
+{
+  "name": "badge-3d",
+  "version": "0.1.0",
+  "description": "A 360° rotatable 3D circular badge as a framework-free web component.",
+  "license": "MIT",
+  "author": "xinvxueyuan (https://github.com/xinvxueyuan)",
+  "homepage": "https://github.com/xinvxueyuan/badge-3d#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xinvxueyuan/badge-3d.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xinvxueyuan/badge-3d/issues"
+  },
+  "type": "module",
+  "main": "./dist/badge-3d.js",
+  "module": "./dist/badge-3d.js",
+  "types": "./dist/badge-3d.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/badge-3d.d.ts",
+      "import": "./dist/badge-3d.js",
+      "default": "./dist/badge-3d.js"
+    },
+    "./min": "./dist/badge-3d.min.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./dist/badge-3d.js",
+    "./dist/badge-3d.min.js"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "keywords": [
+    "web-component",
+    "custom-element",
+    "three.js",
+    "webgl",
+    "3d",
+    "badge",
+    "medal",
+    "pin",
+    "itabag",
+    "merch"
+  ],
+  "scripts": {
+    "build": "node src/build.mjs",
+    "build:demo": "node src/build.mjs && node scripts/build-demo.mjs",
+    "demo": "node src/build.mjs && node src/serve.mjs",
+    "serve": "node src/serve.mjs",
+    "render": "node src/render.mjs",
+    "test": "node src/build.mjs && node --test tests/*.test.mjs",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "lint:md": "markdownlint-cli2",
+    "check": "npm run lint && npm run lint:md && npm test",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "npm run build && changeset publish",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.5",
+    "@changesets/cli": "^3.0.3",
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "esbuild": "^0.25.0",
+    "husky": "^9.1.7",
+    "markdownlint-cli2": "^0.24.0",
+    "pngjs": "^7.0.0",
+    "puppeteer-core": "^26.1.0",
+    "three": "^0.187.0"
+  }
+}

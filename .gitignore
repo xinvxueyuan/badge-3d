@@ -1,0 +1,8 @@
+node_modules/
+dist/
+_site/
+*.tgz
+*.log
+.DS_Store
+.idea/
+.vscode/
