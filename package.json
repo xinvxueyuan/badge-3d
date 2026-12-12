@@ -83,5 +83,8 @@
     "pngjs": "^7.0.0",
     "puppeteer-core": "^26.1.0",
     "three": "^0.187.0"
+  },
+  "overrides": {
+    "katex": "^0.18.2"
   }
 }
