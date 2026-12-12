@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The file is maintained
 by [Changesets](https://github.com/changesets/changesets).
 
+## 0.2.0
+
+### Minor Changes
+
+- 8241de6: Play animated GIF, WebP, AVIF, and APNG artwork, and add image upload and drag
+  preview to the demo.
+
 ## 0.1.1
 
 ### Patch Changes
