@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import http from "node:http";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -10,6 +11,25 @@ import puppeteer from "puppeteer-core";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const ANIMATED_GIF = Buffer.from(
+  "R0lGODlhgACAAPAAAP8AAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAMgAAACwAAAAAgACAAAACm4SPqcvtD6OctNqLs968+w+G4kiW5omm6sq27gvH8kzX9o3n+s73/g8MCofEovGITCqXzKbzCY1Kp9Sq9YrNarfcrvcLDovH5LL5jE6r1+y2+w2Py+f0uv2Oz+v3/L7/DxgoOEhYaHiImKi4yNjo+AgZKTlJWWl5iZmpucnZ6fkJGio6SlpqeoqaqrrK2ur6ChsrO0tba3uLK1YAACH5BAAyAAAALAAAAACAAIAAgAAA/wAAAAKbhI+py+0Po5y02ouz3rz7D4biSJbmiabqyrbuC8fyTNf2jef6zvf+DwwKh8Si8YhMKpfMpvMJjUqn1Kr1is1qt9yu9wsOi8fksvmMTqvX7Lb7DY/L5/S6/Y7P6/f8vv8PGCg4SFhoeIiYqLjI2Oj4CBkpOUlZaXmJmam5ydnp+QkaKjpKWmp6ipqqusra6voKGys7S1tre4srVgAAOw==",
+  "base64",
+);
+const ANIMATED_GIF_URL = `data:image/gif;base64,${ANIMATED_GIF.toString("base64")}`;
+
+async function centerPixel(page) {
+  const shot = Buffer.from(await page.screenshot({ omitBackground: true, type: "png" }));
+  const png = PNG.sync.read(shot);
+  const x = Math.floor(png.width / 2);
+  const y = Math.floor(png.height / 2);
+  const offset = (png.width * y + x) * 4;
+  return [...png.data.subarray(offset, offset + 4)];
+}
+
+function channelSpread(samples, channel) {
+  const values = samples.map((pixel) => pixel[channel]);
+  return Math.max(...values) - Math.min(...values);
+}
 
 const CANDIDATES = [
   process.env.CHROME_PATH,
@@ -30,6 +50,10 @@ const MIME = {
   ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".apng": "image/apng",
 };
 
 async function startServer() {
@@ -82,6 +106,9 @@ test("badge-3d web component", async (t) => {
     await page.setViewport({ width: 640, height: 640, deviceScaleFactor: 1 });
     await page.goto(`${origin}/src/shot.html?src=/demo/sample.svg`, { waitUntil: "load" });
     await page.waitForFunction("window.__ready === true", { timeout: 180_000 });
+
+    const detail = await page.evaluate(() => window.__detail);
+    assert.equal(detail.animated, false);
 
     const shot = Buffer.from(await page.screenshot({ omitBackground: true, type: "png" }));
     const png = PNG.sync.read(shot);
@@ -170,6 +197,134 @@ test("badge-3d web component", async (t) => {
 
     assert.deepEqual(sizes.fixed, [260, 260]);
     assert.deepEqual(sizes.fluid, [400, 300]);
+    await page.close();
+  });
+
+  await t.test("plays animated artwork", async () => {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 640, height: 640, deviceScaleFactor: 1 });
+    await page.goto(`${origin}/src/shot.html?src=${encodeURIComponent(ANIMATED_GIF_URL)}`, {
+      waitUntil: "load",
+    });
+    await page.waitForFunction("window.__ready === true", { timeout: 180_000 });
+    assert.equal(await page.evaluate(() => window.__detail.animated), true);
+
+    const samples = [];
+    for (let i = 0; i < 6; i += 1) {
+      samples.push(await centerPixel(page));
+      await sleep(250);
+    }
+    assert.ok(
+      channelSpread(samples, 0) > 40 || channelSpread(samples, 2) > 40,
+      `expected the artwork to change colour, got ${JSON.stringify(samples)}`,
+    );
+    await page.close();
+  });
+
+  await t.test("falls back to the first frame without ImageDecoder", async () => {
+    const page = await browser.newPage();
+    await page.evaluateOnNewDocument(() => {
+      Object.defineProperty(window, "ImageDecoder", { configurable: true, value: undefined });
+      window.__badgeErrors = [];
+      window.addEventListener("badge-error", () => window.__badgeErrors.push(1));
+    });
+    await page.setViewport({ width: 640, height: 640, deviceScaleFactor: 1 });
+    await page.goto(`${origin}/src/shot.html?src=${encodeURIComponent(ANIMATED_GIF_URL)}`, {
+      waitUntil: "load",
+    });
+    await page.waitForFunction("window.__ready === true", { timeout: 180_000 });
+
+    assert.equal(await page.evaluate(() => window.__detail.animated), false);
+    assert.deepEqual(await page.evaluate(() => window.__badgeErrors), []);
+    const pixel = await centerPixel(page);
+    assert.equal(pixel[3], 255, "the first frame must be visible");
+    await page.close();
+  });
+
+  await t.test("honours prefers-reduced-motion", async () => {
+    const page = await browser.newPage();
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+    await page.setViewport({ width: 640, height: 640, deviceScaleFactor: 1 });
+    await page.goto(`${origin}/src/shot.html?src=${encodeURIComponent(ANIMATED_GIF_URL)}`, {
+      waitUntil: "load",
+    });
+    await page.waitForFunction("window.__ready === true", { timeout: 180_000 });
+
+    await sleep(400);
+    const still = [await centerPixel(page)];
+    await sleep(900);
+    still.push(await centerPixel(page));
+    assert.ok(
+      channelSpread(still, 0) < 12 && channelSpread(still, 2) < 12,
+      `expected a still frame, got ${JSON.stringify(still)}`,
+    );
+
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
+    const moving = [];
+    for (let i = 0; i < 6; i += 1) {
+      moving.push(await centerPixel(page));
+      await sleep(300);
+    }
+    assert.ok(
+      channelSpread(moving, 0) > 40 || channelSpread(moving, 2) > 40,
+      `expected playback to resume, got ${JSON.stringify(moving)}`,
+    );
+    await page.close();
+  });
+
+  await t.test("demo uploads, drops, and restores media", async (t) => {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1200, height: 1000, deviceScaleFactor: 1 });
+    await page.goto(`${origin}/demo/index.html`, { waitUntil: "load" });
+    await page.waitForFunction(() => document.querySelector("badge-3d")?.ready === true, {
+      timeout: 180_000,
+    });
+
+    await page.evaluate(() => {
+      window.__badgeEvents = [];
+      document.querySelector("badge-3d").addEventListener("badge-ready", (event) => {
+        window.__badgeEvents.push(event.detail.animated);
+      });
+    });
+
+    const dir = await mkdtemp(path.join(tmpdir(), "badge-3d-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const file = path.join(dir, "anim.gif");
+    await writeFile(file, ANIMATED_GIF);
+    const input = await page.$("#media");
+    await input.uploadFile(file);
+    await input.dispose();
+    await page.waitForFunction(() => window.__badgeEvents.includes(true), {
+      timeout: 180_000,
+    });
+    assert.equal(
+      await page.$eval("#badge", (el) => el.getAttribute("src").startsWith("blob:")),
+      true,
+    );
+    assert.match(await page.$eval("#status", (el) => el.textContent), /anim\.gif/);
+    assert.equal(await page.$eval("#restore", (el) => el.disabled), false);
+
+    await page.click("#restore");
+    await page.waitForFunction(
+      () => document.querySelector("#badge").getAttribute("src") === "./sample.svg",
+    );
+    assert.equal(await page.$eval("#restore", (el) => el.disabled), true);
+    assert.match(await page.$eval("#status", (el) => el.textContent), /sample\.svg/);
+
+    await page.evaluate((base64) => {
+      window.__badgeEvents.length = 0;
+      const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+      const file = new File([bytes], "dropped.gif", { type: "image/gif" });
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      document
+        .querySelector("#stage")
+        .dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer }));
+    }, ANIMATED_GIF.toString("base64"));
+    await page.waitForFunction(() => window.__badgeEvents.includes(true), {
+      timeout: 180_000,
+    });
+    assert.match(await page.$eval("#status", (el) => el.textContent), /dropped\.gif/);
     await page.close();
   });
 });

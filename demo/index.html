@@ -49,6 +49,7 @@
         color: var(--muted);
       }
       .stage {
+        position: relative;
         width: min(78vmin, 620px);
         aspect-ratio: 1;
         display: grid;
@@ -66,6 +67,25 @@
         background-position: 0 0, 0 11px, 11px -11px, -11px 0;
         box-shadow: inset 0 0 0 1px var(--line);
       }
+      .stage.dragover {
+        outline: 2px dashed var(--ink);
+        outline-offset: -10px;
+        background-color: rgba(255, 250, 245, 0.55);
+      }
+      .drop-hint {
+        position: absolute;
+        inset: 0;
+        display: none;
+        place-items: center;
+        border-radius: 24px;
+        background: rgba(255, 250, 245, 0.78);
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        pointer-events: none;
+      }
+      .stage.dragover .drop-hint { display: grid; }
       badge-3d {
         width: 100%;
         height: 100%;
@@ -91,6 +111,11 @@
       }
       button:hover { background: rgba(255, 255, 255, 0.9); }
       button:active { transform: scale(0.97); }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      button:disabled:active { transform: none; }
       button[aria-pressed="true"] {
         background: #2c2321;
         border-color: #2c2321;
@@ -107,13 +132,23 @@
         text-align: center;
         line-height: 1.7;
       }
+      .media-status {
+        min-height: 18px;
+        margin: -4px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .media-status.error { color: #a4392b; }
     </style>
   </head>
   <body>
     <main>
       <header>
         <h1>3D Circular Badge</h1>
-        <p class="hint">Drag to rotate 360° · Scroll or pinch to zoom · Arrow keys to nudge</p>
+        <p class="hint">
+          Drag to rotate 360° · Scroll or pinch to zoom · Drop an image to preview
+        </p>
       </header>
 
       <div class="stage" id="stage">
@@ -125,41 +160,171 @@
           yaw="15"
           pitch="4"
         ></badge-3d>
+        <span class="drop-hint" aria-hidden="true">Drop to preview</span>
       </div>
 
       <div class="toolbar">
         <button type="button" id="spin" aria-pressed="true">Auto-rotate</button>
         <button type="button" id="reset">Reset view</button>
         <button type="button" id="checker" aria-pressed="false">Checkerboard</button>
+        <button type="button" id="upload">Upload image</button>
+        <button type="button" id="restore" disabled>Restore sample</button>
       </div>
+      <input id="media" type="file" accept="image/*" hidden />
+
+      <p class="media-status">
+        <span id="status" role="status" aria-live="polite">
+          Showing <code>sample.svg</code>
+        </span>
+      </p>
 
       <p class="note">
         <code>&lt;badge-3d src="sample.svg"&gt;</code><br />
-        Transparent by design — no backdrop, no ground shadow.
+        Transparent by design. GIF, WebP, AVIF, and APNG artwork plays in place.
       </p>
     </main>
 
     <script type="module">
-      import '../dist/badge-3d.js';
+      import "../dist/badge-3d.js";
 
-      const badge = document.getElementById('badge');
-      const stage = document.getElementById('stage');
-      const spin = document.getElementById('spin');
-      const checker = document.getElementById('checker');
+      const badge = document.getElementById("badge");
+      const stage = document.getElementById("stage");
+      const spin = document.getElementById("spin");
+      const checker = document.getElementById("checker");
+      const upload = document.getElementById("upload");
+      const restore = document.getElementById("restore");
+      const fileInput = document.getElementById("media");
+      const status = document.getElementById("status");
+      const SAMPLE_SRC = "./sample.svg";
 
-      spin.addEventListener('click', () => {
-        const on = badge.hasAttribute('auto-rotate');
-        badge.toggleAttribute('auto-rotate', !on);
-        spin.setAttribute('aria-pressed', String(!on));
+      let objectUrl = null;
+      let uploadedFile = null;
+      let currentName = "sample.svg";
+      let dragDepth = 0;
+
+      const code = (text) => {
+        const element = document.createElement("code");
+        element.textContent = text;
+        return element;
+      };
+
+      const setStatus = (...nodes) => {
+        status.replaceChildren(...nodes);
+        status.classList.remove("error");
+      };
+
+      const setError = (text) => {
+        status.textContent = text;
+        status.classList.add("error");
+      };
+
+      const setRestoreEnabled = (enabled) => {
+        restore.disabled = !enabled;
+      };
+
+      const isLikelyAnimated = (file) =>
+        Boolean(
+          file &&
+            (file.type === "image/gif" ||
+              file.type === "image/apng" ||
+              /\.(gif|apng)$/i.test(file.name)),
+        );
+
+      const showFile = (file) => {
+        if (!file) return;
+        if (file.type && !file.type.startsWith("image/")) {
+          setError("Choose an image file.");
+          return;
+        }
+
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(file);
+        uploadedFile = file;
+        currentName = file.name || "uploaded image";
+        badge.setAttribute("src", objectUrl);
+        setRestoreEnabled(true);
+        setStatus("Showing ", code(currentName));
+      };
+
+      const restoreSample = () => {
+        if (objectUrl) {
+          URL.revokeObjectURL(objectUrl);
+          objectUrl = null;
+        }
+        uploadedFile = null;
+        currentName = "sample.svg";
+        badge.setAttribute("src", SAMPLE_SRC);
+        setRestoreEnabled(false);
+        setStatus("Showing ", code(currentName));
+      };
+
+      spin.addEventListener("click", () => {
+        const on = badge.hasAttribute("auto-rotate");
+        badge.toggleAttribute("auto-rotate", !on);
+        spin.setAttribute("aria-pressed", String(!on));
       });
 
-      document.getElementById('reset').addEventListener('click', () => {
+      document.getElementById("reset").addEventListener("click", () => {
         badge.resetView();
       });
 
-      checker.addEventListener('click', () => {
-        const on = stage.classList.toggle('checker');
-        checker.setAttribute('aria-pressed', String(on));
+      checker.addEventListener("click", () => {
+        const on = stage.classList.toggle("checker");
+        checker.setAttribute("aria-pressed", String(on));
+      });
+
+      upload.addEventListener("click", () => fileInput.click());
+
+      fileInput.addEventListener("change", () => {
+        showFile(fileInput.files?.[0]);
+        fileInput.value = "";
+      });
+
+      restore.addEventListener("click", restoreSample);
+
+      badge.addEventListener("badge-ready", (event) => {
+        if (event.detail?.animated !== false || !isLikelyAnimated(uploadedFile)) return;
+        setStatus(
+          "Showing ",
+          code(currentName),
+          " — animation is unavailable, so the first frame is shown.",
+        );
+      });
+
+      badge.addEventListener("badge-error", () => {
+        setError(`Could not load ${currentName}.`);
+      });
+
+      const hasFiles = (event) =>
+        Array.from(event.dataTransfer?.types ?? []).includes("Files");
+
+      stage.addEventListener("dragenter", (event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        dragDepth += 1;
+        stage.classList.add("dragover");
+      });
+
+      stage.addEventListener("dragover", (event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+      });
+
+      stage.addEventListener("dragleave", () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) stage.classList.remove("dragover");
+      });
+
+      stage.addEventListener("drop", (event) => {
+        event.preventDefault();
+        dragDepth = 0;
+        stage.classList.remove("dragover");
+        showFile(event.dataTransfer?.files?.[0]);
+      });
+
+      window.addEventListener("pagehide", () => {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
       });
     </script>
   </body>

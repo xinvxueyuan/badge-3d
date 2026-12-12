@@ -2,7 +2,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
 import { BOUNDING_RADIUS, buildBadge, FRAME_CENTER } from "./badge.js";
+import { isAnimatedCandidate, openAnimatedImage } from "./media.js";
 import {
+  createAnimatedPrintTexture,
   createBrushedMetalTexture,
   createPlaceholderTexture,
   createPrintTexture,
@@ -81,11 +83,19 @@ export class Badge3D extends BaseElement {
   #visible = true;
   #fit = 0;
   #loadToken = 0;
+  #media = null;
+  #mediaTimer = 0;
+  #motionQuery = null;
   #resizeObserver;
   #intersectionObserver;
+  #onVisibilityChange = () => this.#syncMediaPlayback();
+  #onMotionChange = () => this.#syncMediaPlayback();
 
   constructor() {
     super();
+    if (typeof window !== "undefined" && window.matchMedia) {
+      this.#motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    }
     const root = this.attachShadow({ mode: "open" });
     root.innerHTML = TEMPLATE;
     this.#canvas = root.querySelector("canvas");
@@ -104,6 +114,8 @@ export class Badge3D extends BaseElement {
     if (this.hasAttribute("size")) this.#applySize();
 
     if (!this.#init) this.#setup();
+    document.addEventListener("visibilitychange", this.#onVisibilityChange);
+    this.#motionQuery?.addEventListener("change", this.#onMotionChange);
     this.#startLoop();
     this.#observe();
     this.#loadSrc();
@@ -111,6 +123,10 @@ export class Badge3D extends BaseElement {
 
   disconnectedCallback() {
     this.#stopLoop();
+    document.removeEventListener("visibilitychange", this.#onVisibilityChange);
+    this.#motionQuery?.removeEventListener("change", this.#onMotionChange);
+    this.#stopMedia();
+    this.#loadToken += 1;
     this.#resizeObserver?.disconnect();
     this.#intersectionObserver?.disconnect();
   }
@@ -382,11 +398,29 @@ export class Badge3D extends BaseElement {
   async #loadSrc() {
     const src = this.getAttribute("src");
     const token = ++this.#loadToken;
+    this.#stopMedia();
 
     if (!src) {
       this.#setPrint(createPlaceholderTexture(1024));
-      this.#markReady();
+      this.#markReady(false);
       return;
+    }
+
+    if (isAnimatedCandidate(src)) {
+      let media = null;
+      try {
+        media = await openAnimatedImage(src, this.getAttribute("crossorigin"));
+      } catch {
+        media = null;
+      }
+      if (token !== this.#loadToken) {
+        media?.close();
+        return;
+      }
+      if (media) {
+        await this.#startMedia(media, src, token);
+        return;
+      }
     }
 
     const loader = new THREE.TextureLoader();
@@ -395,20 +429,159 @@ export class Badge3D extends BaseElement {
 
     try {
       const image = await loader.loadAsync(src);
-      if (token !== this.#loadToken || !this.#printMaterial) return;
+      if (token !== this.#loadToken || !this.#printMaterial) {
+        image.dispose();
+        return;
+      }
       image.colorSpace = THREE.SRGBColorSpace;
       image.anisotropy = Math.min(16, this.#renderer.capabilities.getMaxAnisotropy());
       this.#setPrint(createPrintTexture(image.image, 2048));
-      this.#markReady();
+      this.#markReady(false);
     } catch (error) {
-      this.dispatchEvent(
-        new CustomEvent("badge-error", {
-          detail: { error, src },
-          bubbles: true,
-          composed: true,
-        }),
-      );
+      if (token === this.#loadToken) this.#dispatchError(error, src);
     }
+  }
+
+  async #startMedia(media, src, token) {
+    const print = createAnimatedPrintTexture(1024);
+    let frame;
+    try {
+      frame = await media.frame(0);
+    } catch (error) {
+      media.close();
+      if (token === this.#loadToken) this.#dispatchError(error, src);
+      return;
+    }
+    if (token !== this.#loadToken) {
+      frame.close();
+      media.close();
+      print.texture.dispose();
+      return;
+    }
+    try {
+      print.draw(frame);
+    } finally {
+      frame.close();
+    }
+
+    print.texture.anisotropy = Math.min(16, this.#renderer.capabilities.getMaxAnisotropy());
+    this.#setPrint(print.texture);
+    this.#media = {
+      media,
+      draw: print.draw,
+      frameCount: media.frameCount,
+      frameIndex: 0,
+      resting: this.#motionQuery?.matches ?? false,
+      busy: false,
+    };
+    this.#markReady(true);
+    this.#syncMediaPlayback();
+  }
+
+  #mediaActive() {
+    return Boolean(
+      this.#media &&
+        this.isConnected &&
+        this.#visible &&
+        !document.hidden &&
+        !(this.#motionQuery?.matches ?? false),
+    );
+  }
+
+  #syncMediaPlayback() {
+    if (!this.#media) return;
+    if (this.#mediaActive()) {
+      this.#media.resting = false;
+      if (!this.#mediaTimer && !this.#media.busy) this.#queueMediaFrame(0);
+      return;
+    }
+    this.#clearMediaTimer();
+    if (this.#motionQuery?.matches) this.#restMedia();
+  }
+
+  async #restMedia() {
+    const state = this.#media;
+    if (!state || state.resting) return;
+    state.resting = true;
+    try {
+      const frame = await state.media.frame(0);
+      try {
+        if (state !== this.#media || this.#mediaActive()) return;
+        state.draw(frame);
+        state.frameIndex = 0;
+        this.#dirty = true;
+      } finally {
+        frame.close();
+      }
+    } catch (error) {
+      if (state === this.#media) this.#failMedia(error);
+    }
+  }
+
+  #queueMediaFrame(delay) {
+    this.#clearMediaTimer();
+    this.#mediaTimer = setTimeout(() => {
+      this.#mediaTimer = 0;
+      this.#advanceMedia();
+    }, delay);
+  }
+
+  async #advanceMedia() {
+    const state = this.#media;
+    if (!state || state.busy) return;
+    if (!this.#mediaActive()) {
+      this.#syncMediaPlayback();
+      return;
+    }
+
+    let duration = 100_000;
+    let drawn = false;
+    state.busy = true;
+    try {
+      const index = (state.frameIndex + 1) % state.frameCount;
+      const frame = await state.media.frame(index);
+      try {
+        duration = frame.duration || duration;
+        if (state === this.#media && this.#mediaActive()) {
+          state.draw(frame);
+          state.frameIndex = index;
+          this.#dirty = true;
+          drawn = true;
+        }
+      } finally {
+        frame.close();
+      }
+    } catch (error) {
+      if (state === this.#media) this.#failMedia(error);
+      return;
+    } finally {
+      state.busy = false;
+    }
+
+    if (state !== this.#media) return;
+    if (!this.#mediaActive()) {
+      this.#syncMediaPlayback();
+      return;
+    }
+    this.#queueMediaFrame(drawn ? clamp(Math.round(duration / 1000), 40, 1000) : 0);
+  }
+
+  #failMedia(error) {
+    const src = this.getAttribute("src");
+    this.#stopMedia();
+    this.#dispatchError(error, src);
+  }
+
+  #clearMediaTimer() {
+    clearTimeout(this.#mediaTimer);
+    this.#mediaTimer = 0;
+  }
+
+  #stopMedia() {
+    this.#clearMediaTimer();
+    const state = this.#media;
+    this.#media = null;
+    state?.media.close();
   }
 
   #setPrint(texture) {
@@ -420,18 +593,30 @@ export class Badge3D extends BaseElement {
     this.#dirty = true;
   }
 
-  #markReady() {
+  #markReady(animated = false) {
+    const token = this.#loadToken;
     this.#dirty = true;
     requestAnimationFrame(() => {
+      if (token !== this.#loadToken) return;
       this.#ready = true;
       this.dispatchEvent(
         new CustomEvent("badge-ready", {
-          detail: { element: this },
+          detail: { element: this, animated },
           bubbles: true,
           composed: true,
         }),
       );
     });
+  }
+
+  #dispatchError(error, src) {
+    this.dispatchEvent(
+      new CustomEvent("badge-error", {
+        detail: { error, src },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   #startLoop() {
@@ -462,6 +647,7 @@ export class Badge3D extends BaseElement {
         (entries) => {
           this.#visible = entries.some((entry) => entry.isIntersecting);
           this.#dirty = true;
+          this.#syncMediaPlayback();
         },
         { threshold: 0 },
       );

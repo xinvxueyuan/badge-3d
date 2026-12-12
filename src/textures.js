@@ -1,29 +1,13 @@
 import * as THREE from "three";
 
-/** 印刷面纹理：头像 + 印刷留白环 + 边缘暗角 + 纸纹 + 烘焙光照。 */
-export function createPrintTexture(image, size = 2048) {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext("2d");
+const PRINT_PAPER = "#f6ebe6";
 
-  ctx.fillStyle = "#f6ebe6";
+function paintPaper(ctx, size) {
+  ctx.fillStyle = PRINT_PAPER;
   ctx.fillRect(0, 0, size, size);
+}
 
-  if (image) {
-    const stage = document.createElement("canvas");
-    stage.width = stage.height = 1024;
-    const sctx = stage.getContext("2d");
-    sctx.imageSmoothingEnabled = true;
-    sctx.imageSmoothingQuality = "high";
-    sctx.drawImage(image, 0, 0, 1024, 1024);
-
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.filter = "blur(1.6px) saturate(1.1) brightness(0.96)";
-    ctx.drawImage(stage, 0, 0, size, size);
-    ctx.filter = "none";
-  }
-
+function paintLightAndEdge(ctx, size) {
   const light = ctx.createLinearGradient(0, 0, size, size);
   light.addColorStop(0, "rgba(255,255,255,0.05)");
   light.addColorStop(0.45, "rgba(255,255,255,0.02)");
@@ -46,7 +30,9 @@ export function createPrintTexture(image, size = 2048) {
   edge.addColorStop(1, "rgba(35, 12, 16, 0.12)");
   ctx.fillStyle = edge;
   ctx.fillRect(0, 0, size, size);
+}
 
+function paintStaticGrain(ctx, size) {
   ctx.globalAlpha = 0.03;
   ctx.globalCompositeOperation = "overlay";
   const noise = document.createElement("canvas");
@@ -64,11 +50,84 @@ export function createPrintTexture(image, size = 2048) {
   }
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "source-over";
+}
+
+function paintAlphaGrain(ctx, size) {
+  const noise = document.createElement("canvas");
+  noise.width = noise.height = 512;
+  const nctx = noise.getContext("2d");
+  const data = nctx.createImageData(512, 512);
+  for (let i = 0; i < data.data.length; i += 4) {
+    const v = Math.random() * 255;
+    data.data[i] = data.data[i + 1] = data.data[i + 2] = v;
+    data.data[i + 3] = 10;
+  }
+  nctx.putImageData(data, 0, 0);
+  for (let y = 0; y < size; y += 512) {
+    for (let x = 0; x < size; x += 512) ctx.drawImage(noise, x, y);
+  }
+}
+
+/** 印刷面纹理：头像 + 印刷留白环 + 边缘暗角 + 纸纹 + 烘焙光照。 */
+export function createPrintTexture(image, size = 2048) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  paintPaper(ctx, size);
+
+  if (image) {
+    const stage = document.createElement("canvas");
+    stage.width = stage.height = 1024;
+    const sctx = stage.getContext("2d");
+    sctx.imageSmoothingEnabled = true;
+    sctx.imageSmoothingQuality = "high";
+    sctx.drawImage(image, 0, 0, 1024, 1024);
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.filter = "blur(1.6px) saturate(1.1) brightness(0.96)";
+    ctx.drawImage(stage, 0, 0, size, size);
+    ctx.filter = "none";
+  }
+
+  paintLightAndEdge(ctx, size);
+  paintStaticGrain(ctx, size);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 16;
   return tex;
+}
+
+/** 动图打印面：纸面与 finish 层预烘焙，每帧只重绘图案并上传纹理。 */
+export function createAnimatedPrintTexture(size = 1024) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  const finish = document.createElement("canvas");
+  finish.width = finish.height = size;
+  const fctx = finish.getContext("2d");
+  paintLightAndEdge(fctx, size);
+  paintAlphaGrain(fctx, size);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 16;
+
+  const draw = (image) => {
+    paintPaper(ctx, size);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.filter = "saturate(1.1) brightness(0.96)";
+    ctx.drawImage(image, 0, 0, size, size);
+    ctx.filter = "none";
+    ctx.drawImage(finish, 0, 0);
+    texture.needsUpdate = true;
+  };
+
+  return { texture, draw };
 }
 
 /** 没有 src 时的占位印刷面。 */

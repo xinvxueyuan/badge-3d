@@ -35,7 +35,8 @@
       element.setAttribute('label', '3D badge');
       document.body.append(element);
 
-      element.addEventListener('badge-ready', () => {
+      element.addEventListener('badge-ready', (event) => {
+        window.__detail = event.detail;
         setTimeout(() => {
           window.__ready = true;
         }, 260);

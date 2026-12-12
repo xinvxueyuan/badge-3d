@@ -27,6 +27,7 @@ location. `dist/` is generated and must never be committed.
 
 - `src/badge-element.js` — custom element, camera fit, controls, lifecycle
 - `src/badge.js` — rim, print, dome, D-ring, pin back
+- `src/media.js` — animated artwork detection and WebCodecs decoding
 - `src/textures.js` — print texture, brushed metal, studio environment
 - `src/build.mjs` / `src/serve.mjs` / `src/render.mjs` — tooling
 - `demo/` — demo page and original sample artwork

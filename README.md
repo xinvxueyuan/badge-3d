@@ -62,7 +62,7 @@ The prebuilt ESM bundle can also be loaded directly from a CDN:
 
 | Attribute | Default | Description |
 | --- | --- | --- |
-| `src` | — | Artwork URL. Square images work best; the circle is cropped from the centre. |
+| `src` | — | Artwork URL. GIF, animated WebP, AVIF, and APNG play on the badge; square images work best. |
 | `size` | — | Shortcut for width/height in px. CSS `width`/`height` also work. |
 | `yaw` | `15` | Initial azimuth in degrees around the Y axis. |
 | `pitch` | `4` | Initial elevation in degrees; positive looks from above. |
@@ -75,6 +75,20 @@ The prebuilt ESM bundle can also be loaded directly from a CDN:
 | `crossorigin` | browser default | Use `anonymous` for cross-origin images. |
 | `label` | `3D circular badge` | Accessible name for the element. |
 
+## Animated artwork
+
+Animated GIF, WebP, AVIF, and APNG sources play on the printed face through the
+browser's WebCodecs `ImageDecoder`. Playback loops, pauses while the element is
+offscreen or the tab is hidden, and respects `prefers-reduced-motion` by showing
+the first frame. Browsers without `ImageDecoder` also fall back to the first
+frame; `badge-ready` reports `detail.animated` so applications can tell the
+difference.
+
+Animated sources are recognised from a `blob:`/`data:` URL or a `.gif`, `.webp`,
+`.avif`, or `.apng` path. Other URLs use the static loader, so ordinary PNG and
+JPEG images are not fetched twice. The demo's upload button and drop zone use
+object URLs and preview animated files locally.
+
 ## API
 
 ```js
@@ -85,7 +99,7 @@ badge.resetView();     // back to the attribute-defined view
 badge.view;            // { yaw, pitch, distance }
 
 badge.addEventListener("badge-ready", (event) => {
-  console.log("artwork ready", event.detail.element);
+  console.log("artwork ready", event.detail.element, event.detail.animated);
 });
 
 badge.addEventListener("badge-error", (event) => {
@@ -99,7 +113,7 @@ badge.addEventListener("badge-error", (event) => {
 | `resetView()` | Return to the initial view and distance. |
 | `ready` | `true` once the artwork has loaded. |
 | `view` | Current `{ yaw, pitch, distance }`. |
-| `badge-ready` | Fired after the texture is ready. |
+| `badge-ready` | Fired after the texture is ready; `detail.animated` is `true` for animated artwork. |
 | `badge-error` | Fired on image load or WebGL failure. |
 
 ## Interaction
@@ -142,8 +156,10 @@ against the built bundle in `tests/`.
 ## Privacy & assets
 
 The component fetches only the image in `src`; there is no telemetry, storage,
-or server-side request. The demo artwork in `demo/sample.svg` is original and
-MIT-licensed with this project. Do not commit artwork you cannot redistribute.
+or server-side request. Demo uploads never leave the browser: they are read
+through object URLs and are not sent anywhere. The demo artwork in
+`demo/sample.svg` is original and MIT-licensed with this project. Do not commit
+artwork you cannot redistribute.
 
 ## License
 

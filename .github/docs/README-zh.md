@@ -61,7 +61,7 @@ import "badge-3d";
 
 | 属性 | 默认 | 说明 |
 | --- | --- | --- |
-| `src` | — | 图案地址，正方形效果最好，圆形从中心裁切 |
+| `src` | — | 图案地址；GIF、动态 WebP、AVIF、APNG 会直接播放，正方形效果最好 |
 | `size` | — | 宽高快捷设置（px），也可用 CSS |
 | `yaw` | `15` | 初始方位角（度） |
 | `pitch` | `4` | 初始俯仰角（度），正值从上方看 |
@@ -74,6 +74,17 @@ import "badge-3d";
 | `crossorigin` | 浏览器默认 | 跨域图片可设为 `anonymous` |
 | `label` | `3D circular badge` | 无障碍名称 |
 
+## 动图
+
+GIF、动态 WebP、AVIF、APNG 通过浏览器的 WebCodecs `ImageDecoder` 在印刷面上
+播放：自动循环，元素离开视口或标签页隐藏时暂停，并尊重
+`prefers-reduced-motion`，只显示首帧。没有 `ImageDecoder` 的浏览器同样退回
+首帧；`badge-ready` 通过 `detail.animated` 告知当前是否在播放动图。
+
+动图只从 `blob:`/`data:` URL 或 `.gif`、`.webp`、`.avif`、`.apng` 路径识别，
+其他地址继续走静态加载，因此普通 PNG/JPEG 不会被重复请求。demo 的上传按钮与
+拖放区使用 object URL，在本地预览动图。
+
 ## API
 
 ```js
@@ -84,7 +95,7 @@ badge.resetView();     // 回到初始视角
 badge.view;            // { yaw, pitch, distance }
 
 badge.addEventListener("badge-ready", (event) => {
-  console.log("贴图已就绪", event.detail.element);
+  console.log("贴图已就绪", event.detail.element, event.detail.animated);
 });
 
 badge.addEventListener("badge-error", (event) => {
@@ -98,7 +109,7 @@ badge.addEventListener("badge-error", (event) => {
 | `resetView()` | 回到初始视角与距离 |
 | `ready` | 贴图是否加载完成 |
 | `view` | 当前 `{ yaw, pitch, distance }` |
-| `badge-ready` | 图片加载完成 |
+| `badge-ready` | 图片加载完成；动图时 `detail.animated` 为 `true` |
 | `badge-error` | 图片加载或 WebGL 出错 |
 
 ## 交互
@@ -137,8 +148,9 @@ npm run render -- --size 600 --out docs/preview.png
 
 ## 隐私与素材
 
-组件只请求 `src` 指向的图片，没有遥测、存储或服务端请求。`demo/sample.svg` 是
-本项目原创演示图，随项目使用 MIT 协议。请勿提交没有 redistribution 授权的图片。
+组件只请求 `src` 指向的图片，没有遥测、存储或服务端请求。demo 上传的媒体不会
+离开浏览器：它只通过 object URL 读取，不会发送到任何服务器。`demo/sample.svg`
+是本项目原创演示图，随项目使用 MIT 协议。请勿提交没有 redistribution 授权的图片。
 
 ## 许可证
 

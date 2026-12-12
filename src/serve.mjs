@@ -12,6 +12,10 @@ const mime = {
   ".map": "application/json; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".apng": "image/apng",
   ".ico": "image/x-icon",
 };
 

@@ -43,6 +43,10 @@ const mime = {
   ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".apng": "image/apng",
 };
 
 const server = http.createServer(async (req, res) => {
