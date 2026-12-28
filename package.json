@@ -79,10 +79,10 @@
     "@commitlint/config-conventional": "^21.2.4",
     "esbuild": "^0.28.2",
     "husky": "^9.1.7",
-    "markdownlint-cli2": "^0.24.0",
+    "markdownlint-cli2": "^0.25.0",
     "pngjs": "^7.0.0",
     "puppeteer-core": "^26.1.0",
-    "three": "^0.187.0"
+    "three": "^0.188.0"
   },
   "overrides": {
     "katex": "^0.18.2"
